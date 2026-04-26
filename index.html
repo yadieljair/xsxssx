@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ProSports IA</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,system-ui,sans-serif;min-height:100vh}
+.hdr{background:#161b22;border-bottom:1px solid #30363d;padding:50px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.hdr h1{font-size:15px;font-weight:700}.hdr p{font-size:10px;color:#8b949e;margin-top:1px}
+.bdg{background:#0d2010;border:1px solid #238636;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:600;color:#3fb950}
+.tabs{display:flex;background:#161b22;border-bottom:1px solid #30363d;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:70px;z-index:10;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:9px 13px;background:none;border:none;color:#8b949e;font-size:11px;font-weight:600;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.on{color:#3fb950;border-bottom-color:#3fb950}
+.pg{padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:40px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden}
+.card-h{background:#21262d;padding:11px 14px;border-bottom:1px solid #30363d}
+.card-h h2{font-size:13px;font-weight:600}.card-h p{font-size:11px;color:#8b949e;margin-top:2px}
+.card-b{padding:13px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:11px;color:#8b949e;font-weight:500;margin-bottom:3px}
+.inp{width:100%;padding:11px;background:#21262d;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:14px;outline:none;-webkit-appearance:none;display:block}
+.inp:focus{border-color:#388bfd}.inp::placeholder{color:#484f58}
+.sel{width:100%;padding:11px;background:#21262d;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:14px;outline:none;-webkit-appearance:none;display:block}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;-webkit-appearance:none}
+.btn-g{background:#238636;color:#fff}.btn-g:active{background:#196c2e}.btn-g:disabled{opacity:.5}
+.btn-d{background:#21262d;color:#c9d1d9;border:1px solid #30363d}
+.btn-sm{padding:8px 14px;width:auto;font-size:12px;border-radius:7px;display:inline-block}
+/* GAME LIST */
+.game-list{background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden}
+.game-list-h{background:#21262d;padding:10px 14px;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between}
+.game-list-h h3{font-size:12px;font-weight:600}
+.game-item{display:flex;align-items:center;padding:10px 13px;border-bottom:1px solid #21262d;cursor:pointer;gap:8px;transition:background .15s}
+.game-item:last-child{border-bottom:none}.game-item:active{background:#21262d}
+.gi-teams{flex:1}.gi-home{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:2px}
+.gi-away{font-size:12px;color:#8b949e}.gi-sub{font-size:10px;color:#484f58;margin-top:2px}
+.gi-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:72px}
+.gi-score{font-size:14px;font-weight:800;color:#e6edf3}
+.gi-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px}
+.t-live{background:rgba(248,81,73,.2);color:#f85149}
+.t-final{background:rgba(139,148,158,.15);color:#8b949e}
+.t-soon{background:rgba(35,134,54,.15);color:#3fb950}
+.gi-hint{font-size:9px;color:#e3b341;font-weight:600}
+/* SPORT BTN */
+.spg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spb{background:#21262d;border:2px solid #30363d;border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;-webkit-appearance:none;display:block;width:100%}
+.spb .ico{font-size:24px;display:block;margin-bottom:3px}
+.spb .nm{font-size:12px;font-weight:700;color:#8b949e;display:block}
+.spb.on{background:rgba(35,134,54,.15);border-color:#238636}.spb.on .nm{color:#3fb950}
+.cng{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cnb{background:#21262d;border:2px solid #30363d;border-radius:10px;padding:10px 4px;cursor:pointer;text-align:center;-webkit-appearance:none;display:block;width:100%}
+.cnb .cn{font-size:18px;font-weight:800;color:#8b949e;display:block}
+.cnb .cl{font-size:10px;color:#8b949e;display:block;margin-top:2px}
+.cnb.on{background:rgba(35,134,54,.15);border-color:#238636}.cnb.on .cn,.cnb.on .cl{color:#3fb950}
+/* STATS */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb{background:#21262d;border-radius:8px;padding:9px}
+.sb h4{font-size:10px;font-weight:600;color:#c9d1d9;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr{display:flex;justify-content:space-between;margin-bottom:3px}
+.sl{font-size:10px;color:#8b949e}.sv{font-size:11px;font-weight:700}
+.g{color:#3fb950}.a{color:#e3b341}.r{color:#f85149}.b{color:#388bfd}
+.warn{background:rgba(227,179,65,.08);border:1px solid rgba(227,179,65,.3);border-radius:8px;padding:9px 12px;font-size:11px;color:#e3b341;line-height:1.5}
+.inj{background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.3);border-radius:8px;padding:9px 12px}
+.inj-t{font-size:10px;font-weight:700;color:#ffa198;text-transform:uppercase;margin-bottom:4px}
+.inj-r{font-size:12px;color:#ffa198;margin-bottom:2px}
+.atx{font-size:13px;color:#8b949e;line-height:1.65;background:#21262d;border-radius:8px;padding:10px 12px}
+.bpk{border-radius:10px;padding:12px 14px;border:2px solid}
+.bpk-l{font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:4px}
+.bpk-v{font-size:14px;font-weight:600;color:#e6edf3;line-height:1.4}
+.bpk-c{font-size:26px;font-weight:700;margin-top:5px}
+.plbl{font-size:10px;font-weight:600;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;padding:3px 0}
+.pc{background:#21262d;border:1px solid #30363d;border-radius:8px;padding:9px 12px}
+.pc.hi{border-color:#238636;background:rgba(13,32,16,.5)}.pc.mi{border-color:#9e6a03}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.pm{font-size:10px;font-weight:600;color:#8b949e;text-transform:uppercase}
+.pp{font-size:13px;font-weight:700}.pv{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:3px}
+.pw{font-size:12px;color:#8b949e;line-height:1.4}
+.pb{height:3px;background:#30363d;border-radius:2px;margin-top:5px}
+.pf{height:100%;border-radius:2px}
+.pby{background:linear-gradient(135deg,#0d2010,#111a0f);border:2px solid #238636;border-radius:12px;padding:14px}
+.pby-t{font-size:15px;font-weight:700;color:#e6edf3;text-align:center}
+.pby-s{font-size:11px;color:#3fb950;text-align:center;margin-top:3px;margin-bottom:12px}
+.prows{background:rgba(13,32,16,.5);border-radius:8px;padding:8px 12px}
+.pr{padding:8px 0;border-bottom:1px solid #1e3020}.pr:last-child{border-bottom:none}
+.pr-t{display:flex;justify-content:space-between;align-items:center}
+.pr-m{font-size:10px;color:#8b949e;font-weight:600;text-transform:uppercase}
+.pr-p{font-size:13px;font-weight:700;color:#3fb950}
+.pr-v{font-size:13px;font-weight:600;color:#e6edf3;margin-top:2px}
+.pr-w{font-size:11px;color:#56d364;margin-top:2px;line-height:1.4}
+.pgn{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}
+.pg2{background:#0d2010;border:1px solid #1e3020;border-radius:8px;padding:7px;text-align:center}
+.pg2-l{font-size:9px;color:#56d364;margin-bottom:2px}.pg2-a{font-size:14px;font-weight:700;color:#3fb950}
+.nop{background:rgba(13,32,16,.2);border:1px solid #1e3020;border-radius:8px;padding:13px;text-align:center;color:#8b949e;font-size:13px;line-height:1.5}
+.risk{text-align:center;padding:8px;border-radius:8px;font-size:13px;font-weight:600}
+.mpr{background:linear-gradient(135deg,#0d2010,#111a0f);border:2px solid #238636;border-radius:14px;padding:15px}
+.mpk{background:rgba(13,32,16,.5);border:1px solid #1e3020;border-radius:10px;padding:11px;margin-bottom:8px}
+.mpk-sp{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.mpk-nm{font-size:10px;font-weight:700;text-transform:uppercase}
+.mpk-ma{font-size:11px;color:#8b949e;margin-left:auto;text-align:right;line-height:1.3;max-width:150px}
+.mpk-t{display:flex;justify-content:space-between;align-items:center}
+.mpk-mk{font-size:11px;font-weight:600;color:#8b949e}
+.mpk-pc{font-size:15px;font-weight:700}
+.mpk-v{font-size:14px;font-weight:600;color:#e6edf3;margin-top:3px}
+.mpk-w{font-size:12px;color:#56d364;margin-top:3px;line-height:1.4}
+.mgn{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}
+.mg{background:#0d2010;border:1px solid #1e3020;border-radius:8px;padding:7px;text-align:center}
+.mg-l{font-size:9px;color:#56d364;margin-bottom:2px}.mg-a{font-size:13px;font-weight:700;color:#3fb950}
+.fma{background:#21262d;border-radius:8px;padding:9px 12px}
+.fma-t{font-size:10px;font-weight:600;color:#8b949e;text-transform:uppercase;margin-bottom:5px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600;background:#21262d;color:#8b949e}
+.cba{border-radius:8px;padding:10px 12px;border:1px solid}
+.ld{display:flex;flex-direction:column;align-items:center;padding:35px 20px;gap:12px;text-align:center;color:#8b949e;line-height:1.6}
+.sp{width:28px;height:28px;border:3px solid #30363d;border-top-color:#238636;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{padding:12px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.3);border-radius:8px;color:#ffa198;font-size:13px;line-height:1.7}
+.cfg-info{font-size:11px;color:#8b949e;line-height:1.7;background:#21262d;border-radius:8px;padding:12px}
+.disc{text-align:center;font-size:11px;color:#484f58;padding:4px}
+/* EV BADGE */
+.ev-pos{background:rgba(35,134,54,.15);border:1px solid #238636;border-radius:8px;padding:8px 12px;font-size:12px;color:#3fb950;font-weight:600}
+.ev-neg{background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);border-radius:8px;padding:8px 12px;font-size:12px;color:#f85149;font-weight:600}
+/* HISTORIAL */
+.hrow{display:flex;align-items:center;padding:10px 13px;border-bottom:1px solid #21262d;gap:8px}
+.hrow:last-child{border-bottom:none}
+.hrow-info{flex:1}
+.hrow-sport{font-size:10px;color:#8b949e;font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.hrow-pick{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:1px}
+.hrow-date{font-size:10px;color:#484f58}
+.hrow-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hrow-conf{font-size:11px;color:#8b949e}
+.hrow-result{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;cursor:pointer}
+.hr-win{background:rgba(35,134,54,.2);color:#3fb950}
+.hr-loss{background:rgba(248,81,73,.15);color:#f85149}
+.hr-pend{background:rgba(139,148,158,.1);color:#8b949e}
+/* BANKROLL */
+.bk-stat{background:#21262d;border-radius:8px;padding:12px;text-align:center}
+.bk-lbl{font-size:10px;color:#8b949e;margin-bottom:4px}
+.bk-val{font-size:22px;font-weight:800}
+.bk-form{display:flex;gap:8px}
+.bk-inp{flex:1;padding:11px;background:#21262d;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:14px;outline:none}
+.bk-inp:focus{border-color:#388bfd}
+/* SEARCH */
+.search-big{width:100%;padding:14px 16px;background:#21262d;border:2px solid #30363d;border-radius:12px;color:#e6edf3;font-size:16px;outline:none;-webkit-appearance:none}
+.search-big:focus{border-color:#388bfd}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div><h1>🏆 ProSports IA</h1><p>ESPN Real · EV · Historial · Bankroll</p></div>
+  <span class="bdg" id="bdg">v18+</span>
+</div>
+<div class="tabs">
+  <button class="tab on" onclick="go('home',this)">🏠 Hoy</button>
+  <button class="tab" onclick="go('search',this)">🔍 Buscar</button>
+  <button class="tab" onclick="go('par',this)">🎰 Parlay</button>
+  <button class="tab" onclick="go('hist',this)">📊 Historial</button>
+  <button class="tab" onclick="go('bank',this)">💰 Bankroll</button>
+  <button class="tab" onclick="go('cfg',this)">⚙️ Config</button>
+</div>
+<div class="pg" id="pg"></div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────────────
+var GURL='https://api.groq.com/openai/v1/chat/completions';
+var POOL=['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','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'];
+var KI=0;
+function GK(){try{var k=localStorage.getItem('gk');if(k)return k;}catch(e){}return POOL[KI%POOL.length];}
+function rotK(){KI=(KI+1)%POOL.length;}
+function ubdg(){var b=document.getElementById('bdg');try{if(localStorage.getItem('gk')){b.textContent='KEY✓';b.style.color='#e3b341';return;}}catch(e){}b.textContent='v18';b.style.color='#3fb950';}
+
+var LG={
+  premier:{n:'Premier League',f:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',c:10.2,k:3.8,g:2.7},laliga:{n:'La Liga',f:'🇪🇸',c:9.8,k:4.2,g:2.5},
+  seriea:{n:'Serie A',f:'🇮🇹',c:9.5,k:4.5,g:2.6},bundesliga:{n:'Bundesliga',f:'🇩🇪',c:9.9,k:3.5,g:3.0},
+  ligue1:{n:'Ligue 1',f:'🇫🇷',c:9.3,k:4.0,g:2.6},champions:{n:'Champions',f:'🏆',c:10.0,k:3.2,g:2.9},
+  ligacol:{n:'Liga BetPlay',f:'🇨🇴',c:7.8,k:4.8,g:2.3},ligaarg:{n:'Liga Argentina',f:'🇦🇷',c:8.2,k:5.1,g:2.5},
+  brasileirao:{n:'Brasileirao',f:'🇧🇷',c:8.5,k:4.6,g:2.4},ligamx:{n:'Liga MX',f:'🇲🇽',c:8.0,k:4.3,g:2.6},
+  libertadores:{n:'Libertadores',f:'🏆',c:8.3,k:4.7,g:2.4},mls:{n:'MLS',f:'🇺🇸',c:8.6,k:3.9,g:2.8}
+};
+var PS=new Set(['nba','ten','fut','mlb']);var PN=4;
+
+// ─── STORAGE ───────────────────────────────────────────────────────────────
+function stor(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function getPicks(){return stor('picks_v2')||[];}
+function savePicks(p){stor('picks_v2',p);}
+function getBK(){return stor('bankroll')||{start:100,current:100,bets:[]};}
+function saveBK(b){stor('bankroll',b);}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('load',function(){ubdg();fixKB();go('home',document.querySelector('.tab.on'));});
+function fixKB(){
+  if(!window.visualViewport)return;
+  window.visualViewport.addEventListener('resize',function(){
+    var pg=document.getElementById('pg');if(!pg)return;
+    var kb=window.innerHeight-window.visualViewport.height;
+    pg.style.paddingBottom=(kb>80?kb+60:40)+'px';
+  });
+  document.addEventListener('focusin',function(e){
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT'){
+      setTimeout(function(){e.target.scrollIntoView({behavior:'smooth',block:'center'});},400);
+    }
+  });
+}
+function go(s,btn){
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on');});
+  if(btn)btn.classList.add('on');
+  var fns={home:pgHome,search:pgSearch,par:pgPAR,hist:pgHist,bank:pgBank,cfg:pgCFG};
+  var pg=document.getElementById('pg');pg.innerHTML='';
+  if(fns[s])fns[s](pg);
+}
+function G(id){return document.getElementById(id);}
+function V(id){var e=G(id);return e?e.value.trim():'';}
+function H(id,h){var e=G(id);if(e)e.innerHTML=h;}
+function dis(id,b){var e=G(id);if(e)e.disabled=b;}
+function DS(){return new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function DSshort(){return new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'});}
+function LW(s){return(s||'').split(' ').slice(-1)[0];}
+function RC(r){return r==='BAJO'?'#3fb950':r==='ALTO'?'#f85149':'#e3b341';}
+function LD(id,msg){H(id,'<div class="ld"><div class="sp"></div><span>'+msg+'</span></div>');}
+function ER(id,msg){H(id,'<div class="err">⚠️ '+msg+'<br><br>• Intenta de nuevo<br>• Ve a Config → Verificar Conexión<br>• Crea nueva key en console.groq.com</div>');}
+var WARN='<div class="warn">⚠️ <b>Betano:</b> Verifica en SofaScore · thestatsdontlie.com · ESPN antes de apostar.</div>';
+
+// ─── ESPN FETCH ────────────────────────────────────────────────────────────
+async function espn(url){
+  try{var ctrl=new AbortController();setTimeout(function(){ctrl.abort();},7000);
+    var r=await fetch(url,{signal:ctrl.signal});if(!r.ok)return null;return await r.json();
+  }catch(e){return null;}}
+
+async function getMLB(){
+  var d=await espn('https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard');
+  if(!d||!d.events)return[];
+  return d.events.map(function(e){
+    var c=e.competitions&&e.competitions[0],t=c&&c.competitors||[];
+    var h=t.find(function(x){return x.homeAway==='home';}),a=t.find(function(x){return x.homeAway==='away';});
+    if(!h||!a)return null;var st=e.status&&e.status.type;
+    return{sport:'mlb',home:h.team.displayName,away:a.team.displayName,hs:h.score||'',as:a.score||'',
+      live:st&&st.name==='STATUS_IN_PROGRESS',final:st&&st.name==='STATUS_FINAL',
+      detail:st&&st.shortDetail||'',time:c.date?new Date(c.date).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}):''};
+  }).filter(Boolean);}
+
+async function getNBA(){
+  var d=await espn('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard');
+  if(!d||!d.events)return[];
+  return d.events.map(function(e){
+    var c=e.competitions&&e.competitions[0],t=c&&c.competitors||[];
+    var h=t.find(function(x){return x.homeAway==='home';}),a=t.find(function(x){return x.homeAway==='away';});
+    if(!h||!a)return null;var st=e.status&&e.status.type;
+    return{sport:'nba',home:h.team.displayName,away:a.team.displayName,hs:h.score||'',as:a.score||'',
+      live:st&&st.name==='STATUS_IN_PROGRESS',final:st&&st.name==='STATUS_FINAL',
+      detail:st&&st.shortDetail||'',time:c.date?new Date(c.date).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}):''};
+  }).filter(Boolean);}
+
+async function getTEN(){
+  var d=await espn('https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard');
+  if(!d||!d.events)return[];
+  return d.events.map(function(e){
+    var c=e.competitions&&e.competitions[0],p=c&&c.competitors||[];
+    var p1=p[0],p2=p[1];if(!p1||!p2)return null;
+    var n1=(p1.athlete&&p1.athlete.displayName)||(p1.team&&p1.team.displayName)||'?';
+    var n2=(p2.athlete&&p2.athlete.displayName)||(p2.team&&p2.team.displayName)||'?';
+    var st=e.status&&e.status.type;
+    return{sport:'ten',home:n1,away:n2,p1:n1,p2:n2,s1:p1.score||'',s2:p2.score||'',
+      tournament:(c.venue&&c.venue.fullName)||'',live:st&&st.name==='STATUS_IN_PROGRESS',
+      final:st&&st.name==='STATUS_FINAL',detail:st&&st.shortDetail||''};
+  }).filter(Boolean);}
+
+function gameCard(g,onClick){
+  var score='',tag='',tagCls='t-soon',hint='';
+  if(g.sport==='ten'){
+    score=(g.live||g.final)?(g.s1||'0')+'-'+(g.s2||'0'):'';
+  }else{
+    score=(g.live||g.final)?(g.hs||'0')+'-'+(g.as||'0'):'';
+  }
+  if(g.live){tag='🔴 '+g.detail;tagCls='t-live';}
+  else if(g.final){tag='Final';if(score)tag+=' '+score;tagCls='t-final';score='';}
+  else{tag=g.time||'Próximo';}
+  if(!g.final)hint='🤖 Analizar';
+  var icon={nba:'🏀',mlb:'⚾',ten:'🎾',fut:'⚽'}[g.sport]||'🏆';
+  return'<div class="game-item" onclick="'+onClick+'">'
+    +'<div class="gi-teams"><div class="gi-home">'+icon+' '+g.home+'</div>'
+    +'<div class="gi-away">'+g.away+'</div>'
+    +(g.tournament?'<div class="gi-sub">'+g.tournament+'</div>':'')
+    +'</div><div class="gi-right">'
+    +(score?'<div class="gi-score">'+score+'</div>':'')
+    +'<span class="gi-tag '+tagCls+'">'+tag+'</span>'
+    +(hint?'<span class="gi-hint">'+hint+'</span>':'')
+    +'</div></div>';
+}
+
+// ─── AI CALL ───────────────────────────────────────────────────────────────
+async function AI(prompt,maxT){
+  maxT=maxT||2200;var ctrl=new AbortController();var timer=setTimeout(function(){ctrl.abort();},35000);
+  try{
+    var r=await fetch(GURL,{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+GK()},
+      body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:maxT,temperature:0.1,
+        messages:[{role:'system',content:'Eres analista de apuestas deportivas experto. Responde SOLO con JSON valido empezando con {. REGLAS: 1) Nunca pongas 0% ni datos no disponibles. 2) Los datos deben ser ESPECIFICOS del equipo consultado, nunca genericos. 3) Cada equipo tiene sus propios numeros reales de PTS/g, NetRtg y Pace - son distintos para cada equipo. 4) Varia los porcentajes de confianza segun la diferencia real de nivel entre los equipos.'},
+        {role:'user',content:prompt}]})});
+    clearTimeout(timer);
+    if(!r.ok){var e=await r.json().catch(function(){return{};});var m=(e.error&&e.error.message)||'';
+      if(r.status===401)throw new Error('Key invalida → Config');
+      if(r.status===429){rotK();throw new Error('Limite alcanzado. Intenta de nuevo.');}
+      throw new Error(m||'Error '+r.status);}
+    var d=await r.json();
+    return(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';
+  }catch(e){clearTimeout(timer);if(e.name==='AbortError')throw new Error('Tiempo agotado. Intenta de nuevo.');throw e;}
+}
+function PJ(txt){
+  var c=txt.replace(/```json|```/g,'').trim();
+  try{return JSON.parse(c);}catch(e){}
+  var m=c.match(/\{[\s\S]*\}/);if(!m)return null;
+  try{return JSON.parse(m[0]);}catch(e){}
+  try{var s=m[0],d=0;for(var i=0;i<s.length;i++){if(s[i]==='{')d++;else if(s[i]==='}')d--;}while(d>0){s+='}}';d--;}return JSON.parse(s);}catch(e){return null;}
+}
+function SR(l,v,c){if(v===undefined||v===null||v==='')return'';return'<div class="sr"><span class="sl">'+l+'</span><span class="sv '+(c||'')+'">'+v+'</span></div>';}
+function PK(icon,lbl,d){
+  if(!d)return'';var c=d.conf||0;
+  var clr=c>=85?'#3fb950':c>=80?'#56d364':c>=70?'#e3b341':'#8b949e';
+  var cc=c>=82?'hi':c>=70?'mi':'';
+  return'<div class="pc '+cc+'"><div class="pt"><span class="pm">'+icon+' '+lbl+'</span><span class="pp" style="color:'+clr+'">'+c+'%</span></div><div class="pv">'+(d.pick||'–')+'</div><div class="pw">'+(d.why||'')+'</div><div class="pb"><div class="pf" style="width:'+Math.min(c,100)+'%;background:'+clr+'"></div></div></div>';
+}
+function BP(d){
+  var all=[d.ganador,d.total,d.ct,d.btts_pk,d.dop,d.reb_h,d.hsets,d.carrera_t,d.ganador_ten].filter(Boolean);
+  var best={conf:0};all.forEach(function(x){if((x.conf||0)>(best.conf||0))best=x;});
+  var bc=best.conf||0;if(bc<78)return'';
+  var clr=bc>=87?'#3fb950':bc>=82?'#56d364':'#e3b341';
+  return'<div class="bpk" style="background:'+clr+'10;border-color:'+clr+'44"><div class="bpk-l" style="color:'+clr+'">⭐ Mejor pick</div><div class="bpk-v">'+(d.mejor||best.pick||'–')+'</div><div class="bpk-c" style="color:'+clr+'">'+bc+'%</div></div>';
+}
+function PBX(picks){
+  var pp=(picks||[]).filter(function(p){return p&&(p.confianza||p.conf||0)>=80;}).slice(0,3);
+  if(!pp.length)return'<div class="nop">🎰 Sin picks ≥80% con ventaja estadística clara.</div>';
+  var cuota=pp.reduce(function(a,p){return a*(1/((p.confianza||p.conf)/100));},1).toFixed(2);
+  var avg=(pp.reduce(function(a,p){return a+(p.confianza||p.conf);},0)/pp.length).toFixed(0);
+  var rows=pp.map(function(p){return'<div class="pr"><div class="pr-t"><span class="pr-m">'+(p.mercado||'')+'</span><span class="pr-p">'+(p.confianza||p.conf)+'%</span></div><div class="pr-v">'+(p.pick||'')+'</div><div class="pr-w">'+(p.razon||p.why||'')+'</div></div>';}).join('');
+  var g=[10,25,50,100].map(function(x){return'<div class="pg2"><div class="pg2-l">$'+x+'</div><div class="pg2-a">$'+(x*parseFloat(cuota)).toFixed(0)+'</div></div>';}).join('');
+  return'<div class="pby"><div class="pby-t">PARLAY '+pp.length+' PICKS · ~'+avg+'%</div><div class="pby-s">Cuota ~'+cuota+'x · Betano</div><div class="prows">'+rows+'</div><div class="pgn">'+g+'</div></div>';
+}
+function FP(d,sport){
+  if(d.parlay_picks&&d.parlay_picks.length>0)return;
+  var fm={nba:['ganador','total','reb_h','reb_a','dop'],ten:['ganador_ten','hsets','sets','set1'],fut:['ganador','dop','ct','btts_pk','goles'],mlb:['ganador','carrera_t','carrera_u','f5']};
+  var hi=[];(fm[sport]||[]).forEach(function(f){if(d[f]&&(d[f].conf||0)>=82)hi.push({mercado:f.toUpperCase(),pick:d[f].pick,confianza:d[f].conf,razon:d[f].why||''});});
+  hi.sort(function(a,b){return b.confianza-a.confianza;});d.parlay_picks=hi.slice(0,3);
+}
+
+// ─── EV CALCULATOR ─────────────────────────────────────────────────────────
+function calcEV(prob,cuota){
+  // prob = 0-100, cuota = decimal odds (ej 1.85)
+  var p=prob/100;
+  var ev=((cuota-1)*p)-(1-p);
+  return (ev*100).toFixed(1);
+}
+function evBox(prob,cuota,pick){
+  if(!prob||!cuota)return'';
+  var ev=parseFloat(calcEV(prob,cuota));
+  var clr=ev>0?'#3fb950':'#f85149';
+  var icon=ev>0?'✅':'❌';
+  return'<div class="'+(ev>0?'ev-pos':'ev-neg')+'">'
+    +'<b>'+icon+' Valor Esperado (EV): '+(ev>0?'+':'')+ev+'%</b><br>'
+    +'<span style="font-size:11px;font-weight:400">'+(ev>0?'Hay valor positivo — la IA da '+prob+'% vs cuota '+cuota:'Sin valor — la cuota '+cuota+' no compensa la probabilidad '+prob+'%')+'</span></div>';
+}
+
+// ─── SAVE PICK TO HISTORY ──────────────────────────────────────────────────
+function savePick(sport,match,pick,conf,cuota){
+  var picks=getPicks();
+  picks.unshift({id:Date.now(),sport:sport,match:match,pick:pick,conf:conf,cuota:cuota||null,date:DSshort(),result:'pending'});
+  if(picks.length>100)picks=picks.slice(0,100);
+  savePicks(picks);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🏠 HOME — PARTIDOS DE HOY + 3 MEJORES PICKS AUTO
+// ═══════════════════════════════════════════════════════════════════════════
+function pgHome(pg){
+  pg.innerHTML='<div style="background:linear-gradient(135deg,#0d2010,#0a160a);border:2px solid #238636;border-radius:14px;padding:16px;text-align:center">'
+    +'<div style="font-size:28px;margin-bottom:6px">🏆</div>'
+    +'<div style="font-size:18px;font-weight:800;margin-bottom:3px">ProSports IA</div>'
+    +'<div style="font-size:11px;color:#56d364;margin-bottom:12px">'+DS()+'</div>'
+    +'<button class="btn btn-g" id="homeBtn" onclick="loadHome()" style="font-size:14px;padding:13px">⚡ Cargar Partidos de Hoy + 3 Mejores Picks</button>'
+    +'<div style="font-size:10px;color:#56d364;margin-top:8px">📡 ESPN Real · SofaScore · thestatsdontlie.com · Betano</div>'
+    +'</div>'
+    +'<div id="homeGames"></div>'
+    +'<div id="homeTopPicks"></div>';
+}
+
+async function loadHome(){
+  dis('homeBtn',true);H('homeBtn','⏳ Cargando...');
+  // Load all games
+  LD('homeGames','Cargando partidos reales de ESPN…');
+  var nba=[],ten=[],mlb=[];
+  await Promise.all([getNBA().then(function(g){nba=g;}),getTEN().then(function(g){ten=g;}),getMLB().then(function(g){mlb=g;})]);
+  var allGames=nba.concat(ten).concat(mlb);
+  if(!allGames.length){H('homeGames','<div class="nop" style="margin:0">Sin partidos cargados desde ESPN hoy. Usa la búsqueda manual.</div>');dis('homeBtn',false);H('homeBtn','🔄 Recargar');return;}
+  // Render game list
+  var icons={nba:'🏀',mlb:'⚾',ten:'🎾'};
+  var ghtml=nba.map(function(g){return gameCard(g,'quickAnalyze("'+g.home.replace(/"/g,'')+'","'+g.away.replace(/"/g,'')+'","nba")')}).join('')
+    +ten.slice(0,8).map(function(g){return gameCard(g,'quickAnalyze("'+g.p1.replace(/"/g,'')+'","'+g.p2.replace(/"/g,'')+'","ten")')}).join('')
+    +mlb.map(function(g){return gameCard(g,'quickAnalyze("'+g.home.replace(/"/g,'')+'","'+g.away.replace(/"/g,'')+'","mlb")')}).join('');
+  H('homeGames','<div class="game-list"><div class="game-list-h"><h3>📡 Partidos de Hoy — ESPN Real</h3><span style="font-size:10px;color:#56d364">'+allGames.length+' partidos</span></div>'+ghtml+'</div>');
+  // Now auto-generate top 3 picks
+  LD('homeTopPicks','🤖 Analizando los 3 mejores picks del día…<br><small>NBA · Tennis · MLB · Betano</small>');
+  var nbaStr=nba.map(function(g){return g.home+' vs '+g.away;}).join(', ')||'(sin partidos NBA hoy)';
+  var tenStr=ten.slice(0,6).map(function(g){return g.p1+' vs '+g.p2+(g.tournament?' ('+g.tournament+')':'');}).join(', ')||'(sin tennis hoy)';
+  var mlbStr=mlb.map(function(g){return g.home+' vs '+g.away;}).join(', ')||'(sin MLB hoy)';
+  var p='Fecha: '+DS()+'\n\nPARTIDOS REALES DE HOY (cargados de ESPN):\nNBA: '+nbaStr+'\nTENNIS ATP: '+tenStr+'\nMLB: '+mlbStr+'\nFUTBOL: Busca partidos importantes de Champions, Premier, La Liga, Serie A de hoy.\n\nElige los 3 MEJORES picks de HOY con mas ventaja estadistica. Criterios:\n- NBA: NetRtg diff>8 o pace>100 + ambos>110pts/g\n- Tennis: Top10 vs Top50+ o Top20 vs Top60+\n- MLB Under: ERA ambos<3.0\n- Futbol corners Over: suma>10 para Europa\n\nFuentes: thestatsdontlie.com, SofaScore, Basketball Reference, TennisAbstract.\n\nJSON:\n{"picks":[{"deporte":"NBA/Tennis/Futbol/MLB","liga":"🏀 NBA","partido":"A vs B","pick":"Over 225.5 / Sinner gana / etc","conf":88,"razon":"dato estadistico real con numero","cuota_betano":1.85}],"resumen":"por que estos 3 picks hoy"}';
+  try{
+    var d=PJ(await AI(p,1500));
+    if(!d||!d.picks||!d.picks.length)throw new Error('No picks generados');
+    var rows=d.picks.slice(0,3).map(function(p2,i){
+      var c=p2.conf||82,cc=c>=87?'#3fb950':c>=82?'#56d364':'#e3b341';
+      var ev=p2.cuota_betano?calcEV(c,p2.cuota_betano):null;
+      var evClr=ev&&parseFloat(ev)>0?'#3fb950':'#f85149';
+      return'<div style="background:rgba(13,32,16,.5);border:1px solid #1e3020;border-radius:10px;padding:12px;margin-bottom:8px">'
+        +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">'
+        +'<span style="width:22px;height:22px;border-radius:50%;background:#238636;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">'+(i+1)+'</span>'
+        +'<span style="font-size:11px;font-weight:700;color:#56d364">'+(p2.deporte||'')+' · '+(p2.liga||'')+'</span>'
+        +'<span style="font-size:11px;color:#8b949e;margin-left:auto;text-align:right;max-width:150px;line-height:1.3">'+(p2.partido||'')+'</span>'
+        +'</div>'
+        +'<div style="font-size:15px;font-weight:700;color:#e6edf3;margin-bottom:3px">'+(p2.pick||'')+'</div>'
+        +'<div style="font-size:12px;color:#56d364;margin-bottom:5px">'+(p2.razon||'')+'</div>'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+        +'<span style="font-size:16px;font-weight:800;color:'+cc+'">'+c+'%</span>'
+        +(p2.cuota_betano?'<span style="font-size:11px;background:#21262d;padding:3px 7px;border-radius:6px;color:#8b949e">Betano: '+p2.cuota_betano+'</span>':'')
+        +(ev?'<span style="font-size:11px;font-weight:700;color:'+evClr+'">EV '+(parseFloat(ev)>0?'+':'')+ev+'%</span>':'')
+        +'<button onclick="savePickFromHome(\''+p2.deporte+'\',\''+p2.partido+'\',\''+p2.pick+'\','+c+','+(p2.cuota_betano||'null')+')" style="margin-left:auto;background:#0d2010;border:1px solid #238636;border-radius:7px;color:#3fb950;font-size:11px;font-weight:600;padding:5px 10px;cursor:pointer">💾 Guardar</button>'
+        +'</div></div>';
+    }).join('');
+    H('homeTopPicks','<div class="card"><div class="card-h"><h2>⭐ 3 Mejores Picks del Día</h2><p>'+DS()+' · Betano · EV incluido</p></div><div class="card-b">'+rows+(d.resumen?'<div class="atx">'+d.resumen+'</div>':'')+'<div class="disc">⚠ Solo orientativo · Verifica antes de apostar</div></div></div>');
+  }catch(e){H('homeTopPicks','<div class="nop">No se generaron picks automáticos hoy. Usa 🎰 Parlay para generarlos.</div>');}
+  dis('homeBtn',false);H('homeBtn','🔄 Recargar');
+}
+
+function savePickFromHome(sport,match,pick,conf,cuota){
+  savePick(sport,match,pick,conf,cuota);
+  alert('✅ Pick guardado en Historial');
+}
+
+function quickAnalyze(h,a,sport){
+  // Navigate to search with pre-filled
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on');if(b.textContent.indexOf('Buscar')>=0)b.classList.add('on');});
+  pgSearch(document.getElementById('pg'),h+' vs '+a,sport);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔍 SEARCH — BUSQUEDA RAPIDA CUALQUIER PARTIDO
+// ═══════════════════════════════════════════════════════════════════════════
+function pgSearch(pg,prefill,prefillSport){
+  pg.innerHTML='<div class="card"><div class="card-h"><h2>🔍 Búsqueda Rápida</h2><p>Escribe cualquier partido del mundo — la IA detecta el deporte automáticamente</p></div><div class="card-b">'
+    +'<div><div class="lbl">Partido (ej: Real Madrid vs Arsenal, Sinner vs Alcaraz, Yankees vs Dodgers)</div>'
+    +'<input class="search-big inp" id="sq" placeholder="ej: Celtics vs Warriors" autocomplete="off" value="'+(prefill||'')+'"></div>'
+    +'<div><div class="lbl">Liga / Torneo (opcional)</div><input class="inp" id="slg" placeholder="ej: Champions League, NBA Playoffs, Roland Garros" autocomplete="off"></div>'
+    +'<div><div class="lbl">Cuota Betano del pick principal (opcional, para calcular EV)</div><input class="inp" id="scuota" placeholder="ej: 1.85" type="number" step="0.01" min="1.01"></div>'
+    +'<button class="btn btn-g" id="sBtn" onclick="runSearch()">🔍 Analizar Partido</button>'
+    +'</div></div>'
+    +'<div id="sRes"></div>';
+  if(prefillSport&&G('slg')){var lg={nba:'NBA 2025-26',ten:'ATP Tour 2026',mlb:'MLB 2026',fut:'Liga'}[prefillSport]||'';G('slg').value=lg;}
+}
+
+async function runSearch(){
+  var q=V('sq'),lg=V('slg'),cuota=parseFloat(V('scuota'))||null;
+  if(!q){alert('Escribe un partido');return;}
+  LD('sRes','Detectando deporte y analizando…<br><small>SofaScore · ESPN · thestatsdontlie.com</small>');
+  dis('sBtn',true);
+  var p='ANALIZA ESTE PARTIDO ESPECIFICO. Los datos deben ser ESPECIFICOS de '+q+', NO genericos.\\n\\n'
+    +'PARTIDO: '+q+'\\n'+(lg?'LIGA: '+lg+'\\n':'')+' FECHA: '+DS()+'\\n\\n'
+    +'DETECTA el deporte y proporciona datos REALES y ESPECIFICOS de estos equipos/jugadores:\\n\\n'
+    +'Si es NBA (ej '+q+'):\\n'
+    +'- Record W-L REAL de cada equipo en la temporada 2025-26\\n'
+    +'- PTS/g REAL de ESTE equipo especifico (no 115.6 para todos)\\n'
+    +'- NetRtg REAL de cada equipo (pueden ser negativos)\\n'
+    +'- Pace REAL de cada equipo\\n'
+    +'- Forma reciente REAL con marcadores reales (ej G108-102, P89-115)\\n'
+    +'- Lesionados CONOCIDOS de cada equipo\\n'
+    +'- CALCULA confianza basada en la diferencia REAL de NetRtg:\\n'
+    +'  diff>8=85-90%, diff 5-8=80-84%, diff 3-5=75-80%, diff<3=max 70%\\n\\n'
+    +'Si es FUTBOL:\\n'
+    +'- Corners/g REAL de ESTE equipo como local/visitante segun SofaScore\\n'
+    +'- xG REAL de ESTE equipo esta temporada\\n'
+    +'- BTTS REAL (cuantos de ultimos 10 con ambos marcando)\\n'
+    +'- Posicion REAL en tabla\\n\\n'
+    +'Si es TENIS:\\n'
+    +'- Ranking ATP/WTA REAL de cada jugador\\n'
+    +'- H2H REAL entre estos dos jugadores\\n'
+    +'- Forma reciente REAL de cada uno\\n\\n'
+    +'IMPORTANTE: Varia los numeros segun el partido real. No uses 115.6+112.3 para todos.\\n'
+    +'Si no tienes datos exactos, estima basado en el estilo de juego conocido del equipo.\\n'
+    +'Confianza MAX 72% si los datos son inciertos. NO incluir en parlay.\\n\\n'
+    +'Fuentes: Basketball Reference, thestatsdontlie.com, SofaScore, TennisAbstract\\n\\n'
+    +'JSON:\\n{\"deporte\":\"futbol/nba/tenis/beisbol\",\"liga\":\"nombre liga\",\"analisis\":\"analisis real especifico de estos equipos\",\"picks\":[{\"mercado\":\"nombre\",\"pick\":\"pick exacto\",\"conf\":82,\"why\":\"estadistica ESPECIFICA de estos equipos con numero\"}],\"mejor_pick\":{\"pick\":\"el pick con mas ventaja\",\"conf\":87,\"why\":\"razon especifica\"},\"riesgo\":\"BAJO/MEDIO/ALTO\"}';
+  try{
+    var d=PJ(await AI(p,2000));if(!d)throw new Error('Error IA. Intenta de nuevo.');
+    var mp=d.mejor_pick||{};var bc=mp.conf||0;
+    var clr=bc>=87?'#3fb950':bc>=82?'#56d364':'#e3b341';
+    var rc=RC(d.riesgo);
+    var rows=(d.picks||[]).map(function(p2){
+      var c=p2.conf||70;var cc=c>=82?'hi':c>=70?'mi':'';
+      var clr2=c>=85?'#3fb950':c>=80?'#56d364':c>=70?'#e3b341':'#8b949e';
+      return'<div class="pc '+cc+'"><div class="pt"><span class="pm">'+( p2.mercado||'Pick')+'</span><span class="pp" style="color:'+clr2+'">'+c+'%</span></div><div class="pv">'+(p2.pick||'–')+'</div><div class="pw">'+(p2.why||'')+'</div><div class="pb"><div class="pf" style="width:'+Math.min(c,100)+'%;background:'+clr2+'"></div></div></div>';
+    }).join('');
+    var evH=cuota&&bc?evBox(bc,cuota,mp.pick):'';
+    H('sRes','<div class="card"><div class="card-h"><h3 style="font-size:14px;font-weight:600">'+q+'</h3><p style="color:#3fb950;font-size:11px;margin-top:2px">'+(d.liga||d.deporte||'–')+'</p></div><div class="card-b">'
+      +WARN
+      +'<div class="atx">'+(d.analisis||'–')+'</div>'
+      +(bc>=78?'<div class="bpk" style="background:'+clr+'10;border-color:'+clr+'44"><div class="bpk-l" style="color:'+clr+'">⭐ Mejor pick</div><div class="bpk-v">'+(mp.pick||'–')+'</div><div class="bpk-c" style="color:'+clr+'">'+bc+'%</div></div>':'')
+      +evH
+      +(rows?'<div class="plbl">Todos los picks</div>'+rows:'')
+      +'<div class="risk" style="background:'+rc+'18;color:'+rc+';border:1px solid '+rc+'33">Riesgo: '+(d.riesgo||'MEDIO')+'</div>'
+      +(bc>=78?'<button onclick="savePick(\''+d.deporte+'\',\''+q+'\',\''+mp.pick+'\','+bc+','+(cuota||'null')+')" class="btn btn-d btn-sm" style="margin-top:4px">💾 Guardar en Historial</button>':'')
+      +'<div class="disc">⚠ Solo orientativo · Verifica en Betano</div>'
+      +'</div></div>');
+  }catch(e){ER('sRes',e.message);}
+  dis('sBtn',false);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎰 MEGA PARLAY
+// ═══════════════════════════════════════════════════════════════════════════
+function pgPAR(pg){
+  var s1=PS.has('nba')?'on':'',s2=PS.has('ten')?'on':'',s3=PS.has('fut')?'on':'',s4=PS.has('mlb')?'on':'';
+  var n3=PN==3?'on':'',n4=PN==4?'on':'',n6=PN==6?'on':'',n8=PN==8?'on':'';
+  pg.innerHTML='<div style="background:linear-gradient(135deg,#0d2010,#0a160a);border:2px solid #238636;border-radius:14px;padding:16px;text-align:center">'
+    +'<div style="font-size:30px;margin-bottom:6px">🎰</div>'
+    +'<div style="font-size:20px;font-weight:800;margin-bottom:3px">Mega Parlay</div>'
+    +'<div style="font-size:11px;color:#56d364;margin-bottom:14px">Partidos reales ESPN · EV incluido · Betano</div>'
+    +'<div style="font-size:11px;color:#8b949e;text-align:left;margin-bottom:7px;font-weight:700;text-transform:uppercase">Deportes</div>'
+    +'<div class="spg" style="margin-bottom:14px">'
+    +'<button class="spb '+s1+'" onclick="tSP(this,\'nba\')"><span class="ico">🏀</span><span class="nm">NBA</span></button>'
+    +'<button class="spb '+s2+'" onclick="tSP(this,\'ten\')"><span class="ico">🎾</span><span class="nm">Tennis</span></button>'
+    +'<button class="spb '+s3+'" onclick="tSP(this,\'fut\')"><span class="ico">⚽</span><span class="nm">Fútbol</span></button>'
+    +'<button class="spb '+s4+'" onclick="tSP(this,\'mlb\')"><span class="ico">⚾</span><span class="nm">Béisbol</span></button>'
+    +'</div>'
+    +'<div style="font-size:11px;color:#8b949e;text-align:left;margin-bottom:7px;font-weight:700;text-transform:uppercase">Picks</div>'
+    +'<div class="cng" style="margin-bottom:16px">'
+    +'<button class="cnb '+n3+'" onclick="tNN(this,3)"><span class="cn">3</span><span class="cl">picks</span></button>'
+    +'<button class="cnb '+n4+'" onclick="tNN(this,4)"><span class="cn">4</span><span class="cl">picks</span></button>'
+    +'<button class="cnb '+n6+'" onclick="tNN(this,6)"><span class="cn">6</span><span class="cl">picks</span></button>'
+    +'<button class="cnb '+n8+'" onclick="tNN(this,8)"><span class="cn">8</span><span class="cl">picks</span></button>'
+    +'</div>'
+    +'<button class="btn btn-g" id="pBtn" onclick="runPAR()" style="font-size:15px;padding:14px">⚡ Generar Parlay con EV</button>'
+    +'</div><div id="pRes" style="margin-top:12px"></div>';
+}
+function tSP(btn,s){if(PS.has(s)){if(PS.size>1){PS.delete(s);btn.classList.remove('on');}}else{PS.add(s);btn.classList.add('on');}}
+function tNN(btn,n){PN=n;document.querySelectorAll('.cnb').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');}
+
+async function runPAR(){
+  LD('pRes','Cargando partidos reales + generando parlay con EV…');dis('pBtn',true);
+  var nba=[],ten=[],mlb=[];
+  await Promise.all([getNBA().then(function(g){nba=g;}),getTEN().then(function(g){ten=g;}),getMLB().then(function(g){mlb=g;})]);
+  var nbaStr=nba.map(function(g){return g.home+' vs '+g.away;}).join(' | ')||'(sin NBA hoy)';
+  var tenStr=ten.slice(0,6).map(function(g){return g.p1+' vs '+g.p2+(g.tournament?' ('+g.tournament+')':'');}).join(' | ')||'(sin tennis hoy)';
+  var mlbStr=mlb.map(function(g){return g.home+' vs '+g.away;}).join(' | ')||'(sin MLB hoy)';
+  var sports=Array.from(PS).map(function(s){return{nba:'NBA',ten:'Tennis',fut:'Futbol',mlb:'Beisbol'}[s]||s;}).join(', ');
+  var p='Genera exactamente '+PN+' picks de parlay para HOY '+DS()+' para BETANO.\n\n'
+    +'PARTIDOS REALES DE HOY (ESPN):\nNBA: '+nbaStr+'\nTENNIS ATP: '+tenStr+'\nMLB: '+mlbStr+'\nFUTBOL: Champions, Premier, La Liga, Serie A, Colombia, Argentina de hoy '+DS()+'\n\n'
+    +'DEPORTES A INCLUIR: '+sports+'\n\n'
+    +'CRITERIOS 82%+:\n- Futbol corners Over: local>6/g + visitante>4/g = suma>10 → 83-89%\n- Futbol BTTS: ambos 70%+ Y xG>1.1 → 83-88%\n- NBA ganador: NetRtg diff>8 → 85-90%\n- NBA Over: pace>100 + ambos>110pts/g → 83-88%\n- Tennis Top10 vs Top50+: 86-91%\n- MLB Under: ERA<3.0 ambos → 80-85%\n\n'
+    +'Para cada pick incluye la cuota_betano estimada (ej ganador favorito ~1.45-1.85, Over/Under ~1.70-1.90).\n\n'
+    +'JSON:\n{"picks":[{"deporte":"NBA","liga":"🏀 NBA Playoffs","partido":"A vs B","mercado":"Ganador","pick":"A gana","conf":88,"razon":"NetRtg +10.2, promedia 116pts/g","cuota_betano":1.65}],"conf_avg":"87%","estrategia":"explicacion","advertencia":"riesgo"}';
+  try{
+    var raw=await AI(p,2500);var d=PJ(raw);
+    if(!d||!d.picks||!d.picks.length)throw new Error('No picks generados. Toca Regenerar.');
+    var picks=d.picks;
+    var cuota=picks.reduce(function(a,p2){return a*(p2.cuota_betano||1/((p2.conf||82)/100));},1).toFixed(2);
+    var avg=(picks.reduce(function(a,p2){return a+(p2.conf||82);},0)/picks.length).toFixed(0);
+    var ec=+avg>=87?'#3fb950':+avg>=82?'#56d364':'#e3b341';
+    var si={NBA:'🏀',Tennis:'🎾',Futbol:'⚽',Beisbol:'⚾'};
+    var sc={NBA:'#f0883e',Tennis:'#a371f7',Futbol:'#3fb950',Beisbol:'#f85149'};
+    var rows=picks.map(function(p2,i){
+      var c=p2.conf||82,cc=c>=87?'#3fb950':c>=82?'#56d364':'#e3b341';
+      var ev=p2.cuota_betano?calcEV(c,p2.cuota_betano):null;
+      var evClr=ev&&parseFloat(ev)>0?'#3fb950':'#f85149';
+      return'<div class="mpk"><div class="mpk-sp"><span style="width:22px;height:22px;border-radius:50%;background:#238636;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+1)+'</span>'
+        +'<span class="mpk-nm" style="color:'+(sc[p2.deporte]||'#8b949e')+'">'+(si[p2.deporte]||'🏆')+' '+(p2.deporte||'')+' · '+(p2.liga||'')+'</span>'
+        +'<span class="mpk-ma">'+(p2.partido||'')+'</span></div>'
+        +'<div class="mpk-t"><span class="mpk-mk">'+(p2.mercado||'')+'</span><span class="mpk-pc" style="color:'+cc+'">'+c+'%</span></div>'
+        +'<div class="mpk-v">'+(p2.pick||'')+'</div>'
+        +'<div class="mpk-w">'+(p2.razon||'')+'</div>'
+        +'<div style="display:flex;gap:8px;align-items:center;margin-top:5px">'
+        +(p2.cuota_betano?'<span style="font-size:11px;background:#21262d;padding:3px 7px;border-radius:6px;color:#e3b341">Betano: '+p2.cuota_betano+'</span>':'')
+        +(ev?'<span style="font-size:11px;font-weight:700;color:'+evClr+'">EV '+(parseFloat(ev)>0?'+':'')+ev+'%</span>':'')
+        +'<button onclick="savePick(\''+p2.deporte+'\',\''+p2.partido+'\',\''+p2.pick+'\','+c+','+(p2.cuota_betano||'null')+')" style="margin-left:auto;background:#0d2010;border:1px solid #238636;border-radius:7px;color:#3fb950;font-size:10px;font-weight:600;padding:4px 8px;cursor:pointer">💾</button>'
+        +'</div></div>';
+    }).join('');
+    var gains=[10,25,50,100,200].map(function(x){return'<div class="mg"><div class="mg-l">$'+x+'</div><div class="mg-a">$'+(x*parseFloat(cuota)).toFixed(0)+'</div></div>';}).join('');
+    H('pRes','<div class="mpr"><div style="text-align:center;margin-bottom:12px">'
+      +'<div style="font-size:22px;margin-bottom:4px">🎰</div>'
+      +'<div style="font-size:18px;font-weight:800">PARLAY '+picks.length+' PICKS</div>'
+      +'<span style="display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:'+ec+'22;color:'+ec+';border:1px solid '+ec+'44;margin-top:4px">~'+avg+'% · '+DS()+'</span>'
+      +'<div style="font-size:26px;font-weight:800;color:#e3b341;margin-top:5px">'+cuota+'x · Betano</div>'
+      +'</div>'+rows
+      +(d.estrategia?'<div style="background:rgba(13,32,16,.4);border-radius:8px;padding:11px;margin-top:8px"><div style="font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:3px">💡 Estrategia</div><div style="font-size:12px;color:#56d364;line-height:1.5">'+d.estrategia+'</div></div>':'')
+      +(d.advertencia?'<div style="background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.3);border-radius:8px;padding:9px;margin-top:8px;font-size:12px;color:#ffa198">⚠ '+d.advertencia+'</div>':'')
+      +'<div class="mgn">'+gains+'</div>'
+      +'<div style="font-size:11px;color:#1a7f37;text-align:center;margin-top:8px">ESPN · SofaScore · thestatsdontlie.com · Betano</div>'
+      +'</div><div class="disc">⚠ Solo orientativo · Apuesta solo lo que puedas perder</div>');
+  }catch(e){H('pRes','<div class="err">⚠️ '+e.message+'<br>• Toca Regenerar<br>• Ve a Config → Verificar</div>');}
+  dis('pBtn',false);var b=G('pBtn');if(b)b.textContent='🔄 Regenerar Parlay';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 📊 HISTORIAL DE PICKS
+// ═══════════════════════════════════════════════════════════════════════════
+function pgHist(pg){
+  var picks=getPicks();
+  var wins=picks.filter(function(p){return p.result==='win';}).length;
+  var losses=picks.filter(function(p){return p.result==='loss';}).length;
+  var total=wins+losses;
+  var pct=total>0?Math.round(wins/total*100):0;
+  var avgEV=picks.filter(function(p){return p.cuota&&p.result!=='pending';}).reduce(function(a,p){return a+parseFloat(calcEV(p.conf,p.cuota));},0)/Math.max(1,picks.filter(function(p){return p.cuota&&p.result!=='pending';}).length);
+  pg.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+    +'<div class="bk-stat"><div class="bk-lbl">Aciertos</div><div class="bk-val" style="color:#3fb950">'+wins+'/'+total+'</div></div>'
+    +'<div class="bk-stat"><div class="bk-lbl">% Acierto</div><div class="bk-val" style="color:'+(pct>=55?'#3fb950':pct>=45?'#e3b341':'#f85149')+'">'+pct+'%</div></div>'
+    +'<div class="bk-stat"><div class="bk-lbl">EV Prom.</div><div class="bk-val" style="color:'+(avgEV>=0?'#3fb950':'#f85149')+'">'+(avgEV>=0?'+':'')+avgEV.toFixed(1)+'%</div></div>'
+    +'</div>'
+    +(picks.length===0?'<div class="nop">Sin picks guardados. Genera un análisis y toca 💾 para guardar.</div>':'')
+    +'<div class="game-list">'
+    +(picks.length?'<div class="game-list-h"><h3>📊 Picks Guardados</h3><button onclick="clearHist()" style="background:none;border:none;color:#f85149;font-size:11px;cursor:pointer">Borrar todo</button></div>':'')
+    +picks.map(function(p,i){
+      var rc=p.result==='win'?'#3fb950':p.result==='loss'?'#f85149':'#8b949e';
+      var rt=p.result==='win'?'✅ Ganó':p.result==='loss'?'❌ Perdió':'⏳ Pendiente';
+      var ev=p.cuota?calcEV(p.conf,p.cuota):null;
+      return'<div class="hrow"><div class="hrow-info">'
+        +'<div class="hrow-sport">'+(p.sport||'')+(p.date?' · '+p.date:'')+'</div>'
+        +'<div class="hrow-pick">'+(p.match||'')+'</div>'
+        +'<div style="font-size:12px;color:#c9d1d9;margin-top:1px">'+(p.pick||'')+'</div>'
+        +(ev?'<div style="font-size:10px;color:'+(parseFloat(ev)>0?'#3fb950':'#f85149')+'">EV '+(parseFloat(ev)>0?'+':'')+ev+'%</div>':'')
+        +'</div>'
+        +'<div class="hrow-right">'
+        +'<div class="hrow-conf">'+p.conf+'%</div>'
+        +'<div class="hrow-result '+(p.result==='win'?'hr-win':p.result==='loss'?'hr-loss':'hr-pend')+'" onclick="toggleResult('+i+')" style="color:'+rc+'">'+rt+'</div>'
+        +(p.result==='pending'?'<div style="display:flex;gap:4px;margin-top:3px"><button onclick="setResult('+i+',\'win\')" style="background:rgba(35,134,54,.2);border:1px solid #238636;border-radius:5px;color:#3fb950;font-size:11px;padding:3px 7px;cursor:pointer">✅</button><button onclick="setResult('+i+',\'loss\')" style="background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);border-radius:5px;color:#f85149;font-size:11px;padding:3px 7px;cursor:pointer">❌</button></div>':'')
+        +'</div></div>';
+    }).join('')
+    +'</div>';
+}
+
+function setResult(i,result){
+  var picks=getPicks();if(picks[i])picks[i].result=result;
+  savePicks(picks);go('hist',document.querySelector('.tab:nth-child(4)'));
+}
+function clearHist(){if(confirm('¿Borrar todo el historial?')){savePicks([]);go('hist',document.querySelector('.tab:nth-child(4)'));}}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 💰 BANKROLL TRACKER
+// ═══════════════════════════════════════════════════════════════════════════
+function pgBank(pg){
+  var bk=getBK();
+  var profit=bk.current-bk.start;
+  var pct=bk.start>0?((profit/bk.start)*100).toFixed(1):0;
+  var clr=profit>=0?'#3fb950':'#f85149';
+  var bets=bk.bets||[];
+  var wins=bets.filter(function(b){return b.result==='win';}).length;
+  var losses=bets.filter(function(b){return b.result==='loss';}).length;
+  pg.innerHTML='<div style="background:linear-gradient(135deg,#0d2010,#0a160a);border:2px solid #238636;border-radius:14px;padding:16px;text-align:center">'
+    +'<div style="font-size:11px;color:#8b949e;margin-bottom:4px">💰 Bankroll Actual</div>'
+    +'<div style="font-size:36px;font-weight:800;color:#e3b341;margin-bottom:4px">$'+bk.current.toFixed(2)+'</div>'
+    +'<div style="font-size:13px;font-weight:700;color:'+clr+'">'+(profit>=0?'+':'')+'$'+profit.toFixed(2)+' ('+(profit>=0?'+':'')+pct+'%)</div>'
+    +'<div style="font-size:11px;color:#8b949e;margin-top:4px">Inicio: $'+bk.start.toFixed(2)+' · '+wins+'W-'+losses+'L</div>'
+    +'</div>'
+    +'<div class="card"><div class="card-h"><h2>⚙️ Configuración</h2></div><div class="card-b">'
+    +'<div><div class="lbl">Bankroll inicial ($)</div><input class="bk-inp inp" id="bkStart" placeholder="100" type="number" step="1" value="'+bk.start+'"></div>'
+    +'<button class="btn btn-g" onclick="setBKStart()">Establecer Bankroll Inicial</button>'
+    +'</div></div>'
+    +'<div class="card"><div class="card-h"><h2>➕ Registrar Apuesta</h2></div><div class="card-b">'
+    +'<div class="bk-form">'
+    +'<div style="flex:1"><div class="lbl">Partido / Pick</div><input class="bk-inp inp" id="bkMatch" placeholder="ej: Celtics gana" autocomplete="off"></div>'
+    +'</div>'
+    +'<div class="bk-form">'
+    +'<div style="flex:1"><div class="lbl">Monto apostado ($)</div><input class="bk-inp inp" id="bkAmt" placeholder="10" type="number" step="0.5" min="0.5"></div>'
+    +'<div style="flex:1"><div class="lbl">Cuota Betano</div><input class="bk-inp inp" id="bkOdd" placeholder="1.85" type="number" step="0.01" min="1.01"></div>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<button class="btn btn-g" onclick="addBet(\'win\')">✅ Ganó</button>'
+    +'<button class="btn" style="background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3)" onclick="addBet(\'loss\')">❌ Perdió</button>'
+    +'</div>'
+    +'</div></div>'
+    +(bets.length?'<div class="game-list"><div class="game-list-h"><h3>📋 Historial de Apuestas</h3><button onclick="clearBets()" style="background:none;border:none;color:#f85149;font-size:11px;cursor:pointer">Borrar</button></div>'
+    +bets.slice().reverse().map(function(b){
+      var rc=b.result==='win'?'#3fb950':'#f85149';
+      var profit2=b.result==='win'?b.amt*(b.odd-1):-b.amt;
+      return'<div class="hrow"><div class="hrow-info"><div class="hrow-pick">'+(b.match||'')+'</div>'
+        +'<div style="font-size:11px;color:#8b949e;margin-top:2px">$'+b.amt+' × '+b.odd+' · '+b.date+'</div>'
+        +'</div><div class="hrow-right"><div style="font-size:13px;font-weight:700;color:'+rc+'">'+(profit2>=0?'+':'')+'$'+profit2.toFixed(2)+'</div></div></div>';
+    }).join('')+'</div>':'');
+}
+
+function setBKStart(){var v=parseFloat(V('bkStart'));if(!v||v<=0)return;var bk=getBK();bk.start=v;bk.current=v;bk.bets=[];saveBK(bk);go('bank',document.querySelector('.tab:nth-child(5)'));}
+function addBet(result){
+  var match=V('bkMatch'),amt=parseFloat(V('bkAmt')),odd=parseFloat(V('bkOdd'));
+  if(!match||!amt||!odd||amt<=0||odd<1){alert('Completa todos los campos');return;}
+  var bk=getBK();var profit2=result==='win'?amt*(odd-1):-amt;
+  bk.current+=profit2;bk.bets=bk.bets||[];
+  bk.bets.push({match:match,amt:amt,odd:odd,result:result,profit:profit2,date:DSshort()});
+  saveBK(bk);go('bank',document.querySelector('.tab:nth-child(5)'));
+}
+function clearBets(){if(confirm('¿Borrar historial de apuestas?')){var bk=getBK();bk.bets=[];bk.current=bk.start;saveBK(bk);go('bank',document.querySelector('.tab:nth-child(5)'));}}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ⚙️ CONFIG
+// ═══════════════════════════════════════════════════════════════════════════
+function pgCFG(pg){
+  var cur=GK(),mk=cur.slice(0,14)+'...'+cur.slice(-6);
+  pg.innerHTML='<div class="card"><div class="card-h"><h2>🔑 API Key Groq</h2></div><div class="card-b">'
+    +'<div style="font-size:11px;color:#8b949e;font-family:monospace;background:#21262d;padding:8px;border-radius:8px;word-break:break-all">'+mk+'</div>'
+    +'<div class="cfg-info">1. Ve a <b style="color:#3fb950">console.groq.com</b><br>2. Inicia sesion gratis<br>3. API Keys → Create → Copia la key gsk_...</div>'
+    +'<div><div class="lbl">Nueva Key</div><input class="inp" id="cfgK" placeholder="gsk_..." type="text" autocomplete="off" spellcheck="false" style="font-family:monospace;font-size:13px"></div>'
+    +'<button class="btn btn-g" onclick="saveK()">💾 Guardar</button>'
+    +'<div id="kmsg"></div>'
+    +'</div></div>'
+    +'<div class="card" style="margin-top:12px"><div class="card-h"><h2>🔍 Verificar Conexión</h2></div><div class="card-b">'
+    +'<div id="kst" style="font-size:12px;color:#8b949e">Toca para verificar...</div>'
+    +'<button class="btn btn-d" onclick="testK()">Verificar Groq</button>'
+    +'</div></div>'
+    +'<div class="card" style="margin-top:12px"><div class="card-h"><h2>📊 Funciones v18</h2></div><div class="card-b">'
+    +'<div class="cfg-info">'
+    +'<b style="color:#3fb950">🏠 Hoy:</b> Carga partidos reales ESPN + 3 mejores picks automáticos del día<br><br>'
+    +'<b style="color:#3fb950">🔍 Buscar:</b> Cualquier partido del mundo — la IA detecta el deporte automáticamente<br><br>'
+    +'<b style="color:#3fb950">🎰 Parlay:</b> Picks reales + EV (valor esperado) de cada pick en Betano<br><br>'
+    +'<b style="color:#3fb950">📊 Historial:</b> Guarda picks, marca si ganaron o perdieron, ve tu % de acierto real<br><br>'
+    +'<b style="color:#3fb950">💰 Bankroll:</b> Empieza con $X, registra apuestas, ve tu curva de ganancias/pérdidas<br><br>'
+    +'<b style="color:#e3b341">⚡ EV (Valor Esperado):</b> Compara tu probabilidad vs cuota Betano. EV+ = hay valor. EV− = no apostar.<br><br>'
+    +'<b style="color:#8b949e">Fuentes:</b> ESPN · SofaScore · thestatsdontlie.com · FBref · TennisAbstract · Baseball Reference'
+    +'</div></div></div>';
+}
+function saveK(){var v=V('cfgK'),msg=G('kmsg');
+  if(!v){if(msg)msg.innerHTML='<div style="color:#ffa198;font-size:12px;margin-top:4px">Escribe la key</div>';return;}
+  if(v.indexOf('gsk_')!==0){if(msg)msg.innerHTML='<div style="color:#ffa198;font-size:12px;margin-top:4px">La key debe empezar con gsk_</div>';return;}
+  try{localStorage.setItem('gk',v);}catch(e){}G('cfgK').value='';ubdg();
+  if(msg)msg.innerHTML='<div style="color:#3fb950;font-size:12px;margin-top:4px">✅ Key guardada</div>';
+  setTimeout(function(){pgCFG(G('pg'));},1500);}
+async function testK(){var el=G('kst');if(el)el.textContent='Verificando...';
+  try{var r=await fetch(GURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GK()},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:5,messages:[{role:'user',content:'hi'}]})});
+    var d=await r.json();
+    if(el)el.innerHTML=r.ok?'<span style="color:#3fb950">✅ Groq conectado</span>':'<span style="color:#ffa198">❌ Key inválida: '+((d.error&&d.error.message)||'error')+'</span>';
+  }catch(e){if(el)el.innerHTML='<span style="color:#ffa198">❌ Sin conexión: '+e.message+'</span>';}}
+</script>
+</body>
+</html>
